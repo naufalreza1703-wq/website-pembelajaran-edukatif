@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta name="description" content="Website edukasi R.A Kartini - sejarah, perjuangan, dan galeri interaktif Nusantara">
+    <meta name="keywords" content="Kartini, sejarah Indonesia, pahlawan nasional, emansipasi perempuan">
+    <meta name="author" content="Naufal Reza Almuttaqin">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartini: Cahaya Dari Timur</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark-bg: #0a0a0a;
+            --text: #e8dcc6;
+            --glass: rgba(255, 255, 255, 0.05);
+            --transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Smooth Scroll Global */
+        html { scroll-behavior: smooth; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.8;
+        }
+
+        /* ===== LOADING & GUIDE ===== */
+        #loader {
+            position: fixed; inset: 0; background: #000;
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; z-index: 10000; transition: 1s ease;
+        }
+
+        #guide-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            z-index: 9000; display: none; justify-content: center;
+            align-items: center; backdrop-filter: blur(10px);
+        }
+        .guide-card {
+            background: #111; border: 1px solid var(--gold);
+            padding: 40px; border-radius: 20px; max-width: 500px; text-align: center;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            padding: 25px 8%; display: flex; justify-content: space-between;
+            align-items: center; transition: 0.5s;
+        }
+        nav.scrolled { background: rgba(10, 10, 10, 0.98); padding: 15px 8%; border-bottom: 1px solid rgba(212,175,55,0.1); }
+        .logo { font-family: 'Playfair Display'; color: var(--gold); font-size: 1.6rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+        .nav-links a { color: var(--text); text-decoration: none; margin-left: 35px; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: 0.3s; }
+        .nav-links a:hover { color: var(--gold); text-shadow: 0 0 10px var(--gold); }
+
+        /* ===== HERO ===== */
+        .hero {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            text-align: center; position: relative;
+            background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), 
+            url('https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&q=80') center/cover;
+            background-attachment: fixed;
+        }
+        .hero-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 10vw, 7rem);
+            font-style: italic;
+            color: var(--gold); 
+            background: linear-gradient(45deg, var(--gold), #fff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent; 
+            margin-top: 20px;
+            display: block;
+        }
+
+        /* ===== COUNTDOWN SECTION ===== */
+        .countdown-container {
+            text-align: center;
+            padding: 80px 10%;
+            background: linear-gradient(to bottom, #0a0a0a, #0f0f0f);
+        }
+        .countdown-box {
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 40px;
+            border-radius: 30px;
+            display: inline-block;
+            background: var(--glass);
+            backdrop-filter: blur(5px);
+        }
+        #timer {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--text);
+            margin-top: 25px;
+            letter-spacing: 3px;
+        }
+        #timer span {
+            color: var(--gold);
+            font-family: 'Playfair Display';
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0 10px;
+        }
+
+        /* ===== STORY SECTION ===== */
+        .story-container { padding: 120px 10%; max-width: 1200px; margin: 0 auto; }
+        .reveal { opacity: 0; transform: translateY(60px); transition: 1.2s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .story-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 80px; align-items: start; }
+        .image-frame { border: 1px solid var(--gold); padding: 15px; background: #000; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        .image-frame img { width: 100%; height: auto; display: block; filter: grayscale(0.5) contrast(1.2); transition: 0.5s; }
+        .image-frame:hover img { filter: grayscale(0) contrast(1.1); }
+
+        /* ===== ANIMATED QUIZ ===== */
+        .quiz-section { padding: 100px 10%; text-align: center; background: #050505; }
+        .quiz-card {
+            background: var(--glass); border: 1px solid rgba(212,175,55,0.2);
+            padding: 50px; border-radius: 30px; max-width: 750px; margin: 0 auto;
+            position: relative; overflow: hidden;
+        }
+        
+        .option-btn {
+            display: block; width: 100%; padding: 18px; margin: 12px 0;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.4);
+            color: var(--text); border-radius: 12px; cursor: pointer; transition: 0.3s;
+            font-size: 1rem;
+        }
+        .option-btn:hover { background: rgba(212,175,55,0.1); border-color: var(--gold); transform: translateY(-3px); }
+        
+        .correct-ans { background: #4CAF50 !important; color: white !important; border-color: #4CAF50 !important; }
+        .wrong-ans { background: #f44336 !important; color: white !important; border-color: #f44336 !important; }
+
+        .btn-gold {
+            background: var(--gold); color: #000; padding: 14px 35px;
+            border: none; border-radius: 50px; cursor: pointer; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 2px; margin-top: 30px; transition: 0.3s;
+        }
+        .btn-gold:hover { transform: scale(1.05); box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3); }
+
+        footer { padding: 60px; text-align: center; opacity: 0.5; border-top: 1px solid #111; font-size: 0.9rem; }
+        
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div style="width: 50px; height: 50px; border: 3px solid var(--glass); border-top-color: var(--gold); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+        <p style="margin-top: 25px; font-family: 'Playfair Display'; color: var(--gold); letter-spacing: 6px; font-size: 0.8rem;">MENGARSIP MEMORI...</p>
+    </div>
+
+    <div id="guide-overlay">
+        <div class="guide-card">
+            <h2 style="font-family: 'Playfair Display'; color: var(--gold); margin-bottom: 20px;">Panduan Penjelajahan</h2>
+            <div style="text-align: left; margin-bottom: 30px;">
+                <p style="margin: 15px 0;"><i class="fas fa-arrow-down" style="color: var(--gold); margin-right: 15px;"></i> Scroll untuk menelusuri kisah.</p>
+                <p style="margin: 15px 0;"><i class="fas fa-id-card" style="color: var(--gold); margin-right: 15px;"></i> Pilih <b>Biodata</b> untuk melihat biodata R.A Kartini</p>
+                <p style="margin: 15px 0;"><i class="fas fa-lightbulb" style="color: var(--gold); margin-right: 15px;"></i> Ikuti Kuis di akhir halaman.</p>
+            </div>
+            <button class="btn-gold" onclick="closeGuide()">Mulai jelajahi</button>
+        </div>
+    </div>
+
+    <nav id="navbar">
+        <a onclick="toTop()" class="logo">KARTINI</a>
+        <div class="nav-links">
+            <a onclick="toTop()">Beranda</a>
+            <a href="biodata.html" target="_blank" rel="noopener noreferrer">Biodata</a>
+            <a href="#kisah">Kisah</a>
+            <a href="#quiz">Kuis</a>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <p style="color: var(--gold); letter-spacing: 8px; font-size: 0.9rem;">PAHLAWAN EMANSIPASI</p>
+            <h1>Habis Gelap<br>Terbitlah Terang</h1>
+            <h5>web ini dibuat untuk menghormati Ibu Kartini. Jika ada bug/kesalahan<br> mohon dilaporkan di instagram @aqin_boys</h5>
+        </div>
+    </section>
+
+    <section class="countdown-container reveal">
+        <div class="countdown-box">
+            <h2 style="font-family: 'Playfair Display'; color: var(--gold); letter-spacing: 2px;">Menuju Hari Kartini</h2>
+            <div id="timer">
+                <div>
+                    <span id="days">00</span> Hari 
+                    <span id="hours">00</span> Jam 
+                    <span id="minutes">00</span> Menit 
+                    <span id="seconds">00</span> Detik
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="story-container" id="kisah">
+        <div class="story-grid">
+            <div class="image-frame reveal">
+                <img src="kartini.jfif" alt="R.A. Kartini">
+            </div>
+            <div class="story-text reveal">
+                <h2 style="font-family: 'Playfair Display'; font-size: 3rem; color: var(--gold); margin-bottom: 20px;">Lentera Dari Jepara</h2>
+                <p>Di balik dinding tebal sebuah kadipaten, seorang gadis muda melawan sepinya pingitan dengan goresan pena. Kartini tidak hanya menulis surat, ia sedang merancang sebuah revolusi pemikiran.</p>
+                <p>Baginya, membebaskan perempuan bukan sekadar tentang hak bersekolah, melainkan tentang memerdekakan jiwa sebuah bangsa.</p>
+                <p style="font-style: italic; color: #fff; margin-top: 20px;">"Banyak hal yang bisa menjatuhkanmu. Tapi satu-satunya hal yang benar-benar dapat menjatuhkanmu adalah sikapmu sendiri."</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="quiz-section" id="quiz">
+        <div class="quiz-card reveal">
+            <div id="quiz-box">
+                <div style="font-weight: bold; color: var(--gold); margin-bottom: 10px; letter-spacing: 2px;">UJI WAWASAN</div>
+                <h3 id="question" style="font-family: 'Playfair Display'; font-size: 1.8rem; margin-bottom: 30px;">Memuat pertanyaan sejarah...</h3>
+                <div id="options-container"></div>
+            </div>
+            <div id="feedback" style="margin-top: 20px; font-weight: bold; height: 20px;"></div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Untuk Mengenang Jasa Pahlawan || by naufal project</p>
+    </footer>
+
+    <script>
+        // 1. SCROLL & UI HANDLER
+        if (history.scrollRestoration) history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0);
+
+        function toTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('guide-overlay').style.display = 'flex';
+                }, 800);
+            }, 1200);
+        });
+
+        function closeGuide() {
+            document.getElementById('guide-overlay').style.opacity = '0';
+            setTimeout(() => { document.getElementById('guide-overlay').style.display = 'none'; }, 500);
+        }
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if(window.scrollY > 80) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+
+            document.querySelectorAll('.reveal').forEach(el => {
+                if(el.getBoundingClientRect().top < window.innerHeight - 100) el.classList.add('active');
+            });
+        });
+
+        // 2. COUNTDOWN LOGIC (Otomatis Berulang)
+        function startCountdown() {
+            setInterval(function() {
+                const sekarang = new Date();
+                let tahunTarget = sekarang.getFullYear();
+                
+                // Target: 21 April
+                let targetKartini = new Date(`April 21, ${tahunTarget} 00:00:00`).getTime();
+
+                // Jika sudah lewat tanggal 21 April tahun ini, target tahun depan
+                if (sekarang.getTime() > targetKartini) {
+                    targetKartini = new Date(`April 21, ${tahunTarget + 1} 00:00:00`).getTime();
+                }
+
+                const selisih = targetKartini - sekarang.getTime();
+
+                const d = Math.floor(selisih / (1000 * 60 * 60 * 24));
+                const h = Math.floor((selisih % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const m = Math.floor((selisih % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((selisih % (1000 * 60)) / 1000);
+
+                document.getElementById("days").innerText = d.toString().padStart(2, '0');
+                document.getElementById("hours").innerText = h.toString().padStart(2, '0');
+                document.getElementById("minutes").innerText = m.toString().padStart(2, '0');
+                document.getElementById("seconds").innerText = s.toString().padStart(2, '0');
+                // Jika tepat hari H
+                const hariIni = sekarang.getDate();
+                const bulanIni = sekarang.getMonth(); // April adalah index 3
+                if (hariIni === 21 && bulanIni === 3) {
+                    document.getElementById("timer").innerHTML = "<span style='font-size:1.5rem'>Selamat Hari Kartini!</span>";
+                }
+            }, 1000);
+        }
+        startCountdown();
+
+        // 3. KUIS LOGIC
+        const quizData = [
+            { q: "Apa judul asli surat-surat Kartini dalam bahasa Belanda?", o: ["Door Duisternis tot Licht", "Max Havelaar", "L'Union fait la force"], a: 0 },
+            { q: "Siapa suami R.A. Kartini yang mendukung pendirian sekolahnya?", o: ["K.R.M. Adipati Ario Singgih Djojo Adhiningrat", "R.M. Sosroningrat", "Mr. J.H. Abendanon"], a: 0 },
+            { q: "Setiap tanggal berapakah kita memperingati Hari Kartini?", o: ["2 Mei", "21 April", "17 Agustus"], a: 1 }
+        ];
+
+        let currentQ = 0;
+        function renderQuiz() {
+            const qTxt = document.getElementById('question');
+            const optCont = document.getElementById('options-container');
+            const data = quizData[currentQ];
+            qTxt.innerText = data.q;
+            optCont.innerHTML = "";
+            data.o.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => checkAns(i, btn);
+                optCont.appendChild(btn);
+            });
+        }
+
+        function checkAns(idx, btn) {
+            const feedback = document.getElementById('feedback');
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.style.pointerEvents = "none");
+
+            if(idx === quizData[currentQ].a) {
+                btn.classList.add('correct-ans');
+                feedback.innerText = "Benar! Anda sangat kritis membaca";
+                feedback.style.color = "#4CAF50";
+            } else {
+                btn.classList.add('wrong-ans');
+                feedback.innerText = "Kurang tepat. Coba baca kembali bagian kisah";
+                feedback.style.color = "#f44336";
+            }
+
+            setTimeout(() => {
+                currentQ++;
+                if(currentQ < quizData.length) {
+                    feedback.innerText = "";
+                    renderQuiz();
+                } else {
+                    document.getElementById('quiz-box').innerHTML = "<h3 style='color:var(--gold)'>Terima Kasih!</h3><p>Mari teruskan semangat perjuangan beliau.</p>";
+                    feedback.innerText = "";
+                }
+            }, 2000);
+        }
+        renderQuiz();
+    </script>
+</body>
+</html>
